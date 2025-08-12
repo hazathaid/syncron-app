@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRoute } from '@react-navigation/native';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { FlatList, Text, TouchableOpacity, View } from 'react-native';
@@ -11,18 +12,30 @@ import styles from '../theme/style';
 
 
 export default function NotesScreen({ navigation }) {
+  const route = useRoute();
   const [notes, setNotes] = useState([]);
-	const [activeCategory, setActiveCategory] = useState('private');
+	const [activeCategory, setActiveCategory] = useState(1);
 	const categories = [
-    { key: 'Private', label: 'Private' },
-    { key: 'Penjemputan', label: 'Penjemputan' },
-    { key: 'Order', label: 'Order' }
+    { key: 1, label: 'Private' },
+    { key: 2, label: 'Penjemputan' },
+    { key: 3, label: 'Order' }
   ];
 
-	useEffect(() => {
-			fetchNotes();
-	}, [activeCategory]);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (route.params?.category_id) {
+        setActiveCategory(route.params.category_id);
+      }
+      fetchNotes();
+    });
 
+    return unsubscribe;
+  }, [navigation, route.params]);
+
+  useEffect(() => {
+    fetchNotes();
+  }, [activeCategory]);
+  
   const fetchNotes = async () => {
     try {
       const res = await api.get(`/notes?category=${activeCategory}`);
@@ -72,11 +85,6 @@ export default function NotesScreen({ navigation }) {
       console.log(error.response?.data || error.message);
     }
   };
-
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', fetchNotes);
-    return unsubscribe;
-  }, [navigation]);
 
   return (
     <View style={styles.container}>
@@ -139,7 +147,9 @@ export default function NotesScreen({ navigation }) {
 
       <TouchableOpacity
         style={[styles.button, { position: 'absolute', bottom: 20, right: 20, width: 60, height: 60, borderRadius: 30 }]}
-        onPress={() => navigation.navigate('AddNote')}
+        onPress={() =>
+            navigation.navigate('AddNote', { category_id: activeCategory })
+          }
       >
         <Text style={{ color: colors.white, fontSize: 28 }}>＋</Text>
       </TouchableOpacity>

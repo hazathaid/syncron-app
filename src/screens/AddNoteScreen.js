@@ -1,16 +1,18 @@
+import { OJEG_ID } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import Toast from 'react-native-toast-message';
 import api from '../api/client';
 import styles from '../theme/style';
 
-export default function AddNoteScreen({ navigation }) {
+export default function AddNoteScreen({ navigation, route }) {
   const [categories, setCategories] = useState([]);
   const [users, setUsers] = useState([]);
+  const { category_id } = route.params || {};
 
-  const [categoryId, setCategoryId] = useState(null);
+  const [categoryId, setCategoryId] = useState(category_id || ''); 
   const [assignedTo, setAssignedTo] = useState(null);
   const [content, setContent] = useState('');
 
@@ -18,6 +20,13 @@ export default function AddNoteScreen({ navigation }) {
     fetchCategories();
     fetchUsers();
   }, []);
+
+  useEffect(() => {
+    if (categoryId === 2) {
+      setAssignedTo(OJEG_ID); // pastikan OJEG_ID sudah didefinisikan
+    }
+  }, [categoryId]);
+
 
   const fetchCategories = async () => {
     try {
@@ -64,7 +73,7 @@ export default function AddNoteScreen({ navigation }) {
         position: 'top'
       });
 
-      navigation.goBack();
+      navigation.navigate('NotesScreen', { category_id: categoryId });
     } catch (error) {
       console.log(error.response?.data || error.message);
       Toast.show({
@@ -77,29 +86,39 @@ export default function AddNoteScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.label}>Kategori</Text>
-      <RNPickerSelect
-        onValueChange={(value) => setCategoryId(value)}
-        items={categories}
-        placeholder={{ label: 'Pilih kategori...', value: null }}
-        style={{
-          inputIOS: styles.input,
-          inputAndroid: styles.input
-        }}
-        value={categoryId}
-      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+        <Text style={[styles.label, { marginRight: 8 }]}>Kategori:</Text>
+        <Text style={[styles.label, { fontSize: 16, fontWeight: 'bold', color: 'green' }]}>
+          {categories.find(c => c.value === categoryId)?.label || '-'}
+        </Text>
+      </View>
 
-      <Text style={styles.label}>Assignee (Opsional)</Text>
-      <RNPickerSelect
-        onValueChange={(value) => setAssignedTo(value)}
-        items={users}
-        placeholder={{ label: 'Pilih assignee...', value: null }}
-        style={{
-          inputIOS: styles.input,
-          inputAndroid: styles.input
-        }}
-        value={assignedTo}
-      />
+      {categoryId === 3 && (
+        <>
+          <Text style={styles.label}>Assignee</Text>
+          <RNPickerSelect
+            onValueChange={(value) => setAssignedTo(value)}
+            items={users}
+            placeholder={{ label: 'Pilih assignee...', value: null }}
+            style={{
+              inputIOS: styles.input,
+              inputAndroid: styles.input
+            }}
+            value={assignedTo}
+          />
+        </>
+      )}
+
+      {categoryId === 2 && (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Text style={[styles.label, { marginRight: 8 }]}>Assignee:</Text>
+            <Text style={[styles.label, { fontSize: 16, fontWeight: 'bold', color: 'green' }]}>
+              OJEG
+            </Text>
+          </View>
+        </>
+      )}
 
       <Text style={styles.label}>Isi Catatan</Text>
       <TextInput
