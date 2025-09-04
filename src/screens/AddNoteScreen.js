@@ -1,7 +1,7 @@
 import { OJEG_ID } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import Toast from 'react-native-toast-message';
 import api from '../api/client';
@@ -15,6 +15,7 @@ export default function AddNoteScreen({ navigation, route }) {
   const [categoryId, setCategoryId] = useState(category_id || ''); 
   const [assignedTo, setAssignedTo] = useState(null);
   const [content, setContent] = useState('');
+  const [loading, setLoading] = useState(false); 
 
   useEffect(() => {
     fetchCategories();
@@ -58,6 +59,7 @@ export default function AddNoteScreen({ navigation, route }) {
     }
 
     try {
+      setLoading(true); 
       const token = await AsyncStorage.getItem('authToken');
       await api.post('/notes', {
         category_id: categoryId,
@@ -73,7 +75,7 @@ export default function AddNoteScreen({ navigation, route }) {
         position: 'top'
       });
 
-      navigation.navigate('NotesScreen', { category_id: categoryId });
+      navigation.navigate('Notes', { category_id: categoryId });
     } catch (error) {
       console.log(error.response?.data || error.message);
       Toast.show({
@@ -81,6 +83,8 @@ export default function AddNoteScreen({ navigation, route }) {
         text1: 'Gagal menambahkan catatan',
         position: 'top'
       });
+    } finally {
+      setLoading(false); 
     }
   };
 
@@ -128,8 +132,12 @@ export default function AddNoteScreen({ navigation, route }) {
         onChangeText={setContent}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleSave}>
-        <Text style={styles.buttonText}>Simpan</Text>
+      <TouchableOpacity style={styles.button} onPress={handleSave} disabled={loading}>
+        {loading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Simpan</Text>
+        )}
       </TouchableOpacity>
     </ScrollView>
   );

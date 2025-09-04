@@ -1,7 +1,7 @@
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import colors from '../theme/colors';
 
-export default function NoteCard({ id, title, content, status, isCreator, onDone, onDelete }) {
+export default function NoteCard({ id, title, content, status, isCreator, onDone, onDelete, onPress }) {
 	const confirmDelete = () => {
     Alert.alert(
       'Delete Note',
@@ -15,12 +15,13 @@ export default function NoteCard({ id, title, content, status, isCreator, onDone
 
   return (
     <View style={styles.card}>
-        
-      <Text style={styles.content}>{title}</Text>
-      <Text style={styles.title}>{content}</Text>
-      <Text style={[styles.status, status === 'done' ? styles.done : styles.pending]}>
-        {status}
-      </Text>
+      <TouchableOpacity onPress={() => onPress(id)}>
+        <Text style={styles.content}>{title}</Text>
+        <Text style={styles.title}>{content}</Text>
+        <Text style={[styles.status, status === 'done' ? styles.done : styles.pending]}>
+          {status}
+        </Text>
+      </TouchableOpacity>
 
 			<View style={styles.actions}>
         {status !== 'done' && (

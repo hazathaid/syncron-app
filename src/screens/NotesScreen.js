@@ -6,6 +6,7 @@ import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import api, { setAuthToken } from '../api/client';
 import NoteCard from '../components/NoteCard';
+import { useCategory } from '../contexts/CategoryContext';
 import colors from '../theme/colors';
 import styles from '../theme/style';
 
@@ -14,27 +15,28 @@ import styles from '../theme/style';
 export default function NotesScreen({ navigation }) {
   const route = useRoute();
   const [notes, setNotes] = useState([]);
-	const [activeCategory, setActiveCategory] = useState(1);
+	const { activeCategory, setActiveCategory } = useCategory();
 	const categories = [
     { key: 1, label: 'Private' },
     { key: 2, label: 'Penjemputan' },
     { key: 3, label: 'Order' }
   ];
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
-      if (route.params?.category_id) {
-        setActiveCategory(route.params.category_id);
-      }
-      fetchNotes();
-    });
+useEffect(() => {
+  const unsubscribe = navigation.addListener('focus', () => {
+    if (route.params?.category_id) {
+      setActiveCategory(route.params.category_id);
+    }
+  });
 
-    return unsubscribe;
-  }, [navigation, route.params]);
+  return unsubscribe;
+}, [navigation, route.params]);
 
-  useEffect(() => {
+useEffect(() => {
+  if (activeCategory) {
     fetchNotes();
-  }, [activeCategory]);
+  }
+}, [activeCategory]);
   
   const fetchNotes = async () => {
     try {
@@ -141,6 +143,7 @@ export default function NotesScreen({ navigation }) {
 						isCreator={item.isCreator}
 						onDone={handleMarkAsDone}
 						onDelete={handleDelete}
+            onPress={(id) => navigation.navigate('NoteDetail', { id })}
 					/>
         )}
       />
